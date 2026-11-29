@@ -171,13 +171,27 @@ def set_paragraph_format(p, first_indent=True, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     pf.first_line_indent = FIRST_LINE_INDENT if first_indent else Cm(0)
     pf.alignment = align
 
-
 def add_page_number_footer(section):
     footer = section.footer
-    for p in list(footer.paragraphs): p.text = ""
-    p = footer.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     
+    # ПОЛНАЯ ОЧИСТКА ФУТЕРА
+    for child in list(footer._element):
+        footer._element.remove(child)
+    
+    # Создаем абсолютно новый пустой абзац
+    p = footer.add_paragraph()
+    
+    # ДОБАВЬТЕ ЭТУ СТРОКУ:
+    p.style = 'Normal'  # Сбрасываем стиль Footer, чтобы убрать табуляции
+    
+    # ЖЕСТКО ЦЕНТРИРУЕМ И УБИРАЕМ ВСЕ ОТСТУПЫ/ТАБУЛЯЦИИ
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.left_indent = Cm(0)
+    p.paragraph_format.right_indent = Cm(0)
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.tab_stops.clear_all()  # <--- Убирает старые табуляции из шаблона
+    
+    # Вставляем поле PAGE
     run1 = p.add_run()
     fld1 = OxmlElement("w:fldChar")
     fld1.set(qn("w:fldCharType"), "begin")
@@ -194,9 +208,13 @@ def add_page_number_footer(section):
     fld2.set(qn("w:fldCharType"), "end")
     run3._r.append(fld2)
     
-    for r in (run1, run2, run3): set_run_font(r)
+    for r in (run1, run2, run3): 
+        set_run_font(r)
 
 
+
+
+        
 def add_toc(paragraph):
     run1 = paragraph.add_run()
     fld1 = OxmlElement("w:fldChar")
@@ -240,10 +258,11 @@ def set_update_fields(doc):
     )
 
 
+
 def add_toc_page(doc):
     p = doc.add_paragraph()
     set_paragraph_format(p, first_indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-    p.paragraph_format.page_break_before = True
+    # p.paragraph_format.page_break_before = True  <-- ЭТА СТРОКА ДОЛЖНА БЫТЬ УДАЛЕНА!
     run = p.add_run("СОДЕРЖАНИЕ")
     set_run_font(run, bold=True)
     p.paragraph_format.space_after = Pt(12)

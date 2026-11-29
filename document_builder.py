@@ -262,9 +262,13 @@ def add_code_block(doc, code_text):
     code_text = code_text.expandtabs(4)
     
     run = p.add_run(code_text)
+    
     # ГОСТ для кода: Courier New, 12 кегль
-    run.font.name = "Courier New"
-    run.font.size = Pt(12)
+    # run.font.name = "Courier New"
+    # run.font.size = Pt(12)
+    
+    run.font.name = "Consolas"
+    run.font.size = Pt(14)
     
     # Задаем шрифт для всех алфавитов
     rpr = run._element.get_or_add_rPr()
